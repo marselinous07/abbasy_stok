@@ -52,7 +52,7 @@ include '../../includes/sidebar.php';
         <?php endif; ?>
 
         <form action="" method="POST">
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
                 <!-- Kode SKU -->
                 <div>
                     <label class="block text-sm font-medium text-slate-300 mb-2">Kode SKU</label>

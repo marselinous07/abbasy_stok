@@ -74,7 +74,7 @@ include '../../includes/sidebar.php';
 <div class="flex-1 flex flex-col overflow-hidden">
 <?php include '../../includes/topbar.php'; ?>
 
-<main class="flex-1 overflow-y-auto p-6 bg-abbasy-bg">
+<main class="flex-1 overflow-auto p-6 bg-abbasy-bg">
     
     <?php if (isset($_GET['msg'])): ?>
         <div class="bg-green-500/10 border border-green-500/50 text-green-400 px-4 py-3 rounded-lg mb-4 text-sm flex items-center gap-3">
@@ -120,8 +120,8 @@ include '../../includes/sidebar.php';
     </div>
 
     <!-- Tabel Data User -->
-    <div class="bg-abbasy-card rounded-xl border border-slate-700 overflow-hidden">
-        <table class="w-full text-left">
+    <div class="overflow-x-auto">
+    <table class="w-full text-left text-sm min-w-[700px]">
             <thead class="bg-slate-800/50 text-slate-400 text-xs uppercase tracking-wider">
                 <tr>
                     <th class="px-6 py-4">Nama Lengkap</th>

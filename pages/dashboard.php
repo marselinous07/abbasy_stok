@@ -53,8 +53,7 @@ for ($i = 5; $i >= 0; $i--) {
     
 <?php include '../includes/topbar.php'; ?>     <!-- Tambahkan ../ -->
 
-    <main class="flex-1 overflow-y-auto p-6 bg-abbasy-bg">
-        
+<main class="flex-1 overflow-auto p-6 bg-abbasy-bg">
         <!-- Baris Kartu Statistik -->
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-6">
             <!-- Total Barang -->

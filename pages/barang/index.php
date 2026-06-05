@@ -50,7 +50,7 @@ include '../../includes/sidebar.php';
 <div class="flex-1 flex flex-col overflow-hidden">
 <?php include '../../includes/topbar.php'; ?>
 
-<main class="flex-1 overflow-y-auto p-6 bg-abbasy-bg">
+<main class="flex-1 overflow-auto p-6 bg-abbasy-bg">
     
    <!-- Notifikasi Sukses Hapus -->
 <?php if (isset($_GET['msg']) && $_GET['msg'] == 'deleted'): ?>
@@ -87,8 +87,8 @@ include '../../includes/sidebar.php';
 
     <!-- Tabel Data -->
     <div class="bg-abbasy-card rounded-xl border border-slate-700 overflow-hidden">
-        <div class="overflow-x-auto">
-            <table class="w-full text-left">
+    <div class="overflow-x-auto">
+    <table class="w-full text-left text-sm min-w-[800px]">
                 <thead class="bg-slate-800/50 text-slate-400 text-xs uppercase tracking-wider">
                     <tr>
                         <th class="px-6 py-4">Kode SKU</th>

@@ -41,7 +41,7 @@ include '../../includes/sidebar.php';
 <div class="flex-1 flex flex-col overflow-hidden">
 <?php include '../../includes/topbar.php'; ?>
 
-<main class="flex-1 overflow-y-auto p-6 bg-abbasy-bg">
+<main class="flex-1 overflow-auto p-6 bg-abbasy-bg">
     
     <!-- Tombol Kembali -->
     <div class="mb-6">

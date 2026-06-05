@@ -3,50 +3,59 @@
 require_once '../../includes/auth.php';
  $page_title = "Laporan Mutasi Stok";
 
-// Set default periode (Bulan ini)
- $start_date = isset($_GET['start']) ? $_GET['start'] : date('Y-m-01');
- $end_date = isset($_GET['end']) ? $_GET['end'] : date('Y-m-t');
- $hide_zero = isset($_GET['hide_zero']) ? true : false;
+// Cek apakah user sudah memilih filter atau belum
+ $is_filtered = isset($_GET['start']) && isset($_GET['end']);
 
-// Ambil semua data barang
- $barangs = $pdo->query("SELECT b.id, b.kode_sku, b.nama_barang, b.stok as stok_saat_ini, k.nama_kategori, s.nama_satuan 
-                        FROM barang b 
-                        JOIN kategori k ON b.kategori_id = k.id 
-                        JOIN satuan s ON b.satuan_id = s.id 
-                        ORDER BY b.nama_barang ASC")->fetchAll();
+if ($is_filtered) {
+    $start_date = $_GET['start'];
+    $end_date = $_GET['end'];
+} else {
+    $start_date = '';
+    $end_date = '';
+}
 
  $data_mutasi = [];
 
-foreach ($barangs as $b) {
-    // 1. Hitung Total Barang Masuk dalam periode
-    $stmt_m = $pdo->prepare("SELECT COALESCE(SUM(qty), 0) FROM barang_masuk_detail bmd JOIN barang_masuk bm ON bmd.barang_masuk_id = bm.id WHERE bmd.barang_id = ? AND bm.tanggal BETWEEN ? AND ?");
-    $stmt_m->execute([$b['id'], $start_date, $end_date]);
-    $masuk = $stmt_m->fetchColumn();
+// Query hanya dijalankan jika user sudah memilih periode
+if ($is_filtered) {
+    // Ambil semua data barang
+    $barangs = $pdo->query("SELECT b.id, b.kode_sku, b.nama_barang, b.stok as stok_saat_ini, k.nama_kategori, s.nama_satuan 
+                            FROM barang b 
+                            JOIN kategori k ON b.kategori_id = k.id 
+                            JOIN satuan s ON b.satuan_id = s.id 
+                            ORDER BY b.nama_barang ASC")->fetchAll();
 
-    // 2. Hitung Total Barang Keluar dalam periode
-    $stmt_k = $pdo->prepare("SELECT COALESCE(SUM(qty), 0) FROM barang_keluar_detail bkd JOIN barang_keluar bk ON bkd.barang_keluar_id = bk.id WHERE bkd.barang_id = ? AND bk.tanggal BETWEEN ? AND ?");
-    $stmt_k->execute([$b['id'], $start_date, $end_date]);
-    $keluar = $stmt_k->fetchColumn();
+    foreach ($barangs as $b) {
+        // 1. Hitung Total Barang Masuk dalam periode
+        $stmt_m = $pdo->prepare("SELECT COALESCE(SUM(qty), 0) FROM barang_masuk_detail bmd JOIN barang_masuk bm ON bmd.barang_masuk_id = bm.id WHERE bmd.barang_id = ? AND bm.tanggal BETWEEN ? AND ?");
+        $stmt_m->execute([$b['id'], $start_date, $end_date]);
+        $masuk = $stmt_m->fetchColumn();
 
-    // 3. Hitung Stok Awal (Rumus: Stok Saat Ini - Masuk + Keluar)
-    $stok_awal = $b['stok_saat_ini'] - $masuk + $keluar;
-    $stok_akhir = $b['stok_saat_ini'];
+        // 2. Hitung Total Barang Keluar dalam periode
+        $stmt_k = $pdo->prepare("SELECT COALESCE(SUM(qty), 0) FROM barang_keluar_detail bkd JOIN barang_keluar bk ON bkd.barang_keluar_id = bk.id WHERE bkd.barang_id = ? AND bk.tanggal BETWEEN ? AND ?");
+        $stmt_k->execute([$b['id'], $start_date, $end_date]);
+        $keluar = $stmt_k->fetchColumn();
 
-    // Logika sembunyikan barang tanpa mutasi
-    if ($hide_zero && $masuk == 0 && $keluar == 0) {
-        continue;
+        // 3. Hitung Stok Awal (Rumus: Stok Saat Ini - Masuk + Keluar)
+        $stok_awal = $b['stok_saat_ini'] - $masuk + $keluar;
+        $stok_akhir = $b['stok_saat_ini'];
+
+        // OTOMATIS SEMBUNYIKAN BARANG TANPA TRANSAKSI (Masuk & Keluar = 0)
+        if ($masuk == 0 && $keluar == 0) {
+            continue; // Lewati barang ini, jangan dimasukkan ke array
+        }
+
+        $data_mutasi[] = [
+            'kode_sku' => $b['kode_sku'],
+            'nama_barang' => $b['nama_barang'],
+            'kategori' => $b['nama_kategori'],
+            'satuan' => $b['nama_satuan'],
+            'stok_awal' => $stok_awal,
+            'masuk' => $masuk,
+            'keluar' => $keluar,
+            'stok_akhir' => $stok_akhir
+        ];
     }
-
-    $data_mutasi[] = [
-        'kode_sku' => $b['kode_sku'],
-        'nama_barang' => $b['nama_barang'],
-        'kategori' => $b['nama_kategori'],
-        'satuan' => $b['nama_satuan'],
-        'stok_awal' => $stok_awal,
-        'masuk' => $masuk,
-        'keluar' => $keluar,
-        'stok_akhir' => $stok_akhir
-    ];
 }
 
 include '../../includes/header.php';
@@ -56,26 +65,33 @@ include '../../includes/sidebar.php';
 <div class="flex-1 flex flex-col overflow-hidden">
 <?php include '../../includes/topbar.php'; ?>
 
-<main class="flex-1 overflow-y-auto p-6 bg-abbasy-bg">
+<main class="flex-1 overflow-auto p-6 bg-abbasy-bg">
     
     <!-- Action Bar Filter & Cetak -->
     <div class="bg-abbasy-card p-4 rounded-xl border border-slate-700 mb-6 no-print">
         <form action="" method="GET" id="filterForm" class="flex flex-col md:flex-row items-center gap-4">
             
-            <!-- Tombol Preset Cepat Otomatis Aktif -->
-<div class="flex gap-2">
-    <?php 
-        // Logika untuk menentukan tombol mana yang sedang aktif
-        $is_today = ($start_date == date('Y-m-d') && $end_date == date('Y-m-d'));
-        $is_month = ($start_date == date('Y-m-01') && $end_date == date('Y-m-t'));
-        $is_year = ($start_date == date('Y-01-01') && $end_date == date('Y-12-31'));
-    ?>
-    <button type="button" onclick="setPreset('today')" class="px-3 py-2 <?= $is_today ? 'bg-abbasy-blue shadow-lg shadow-blue-500/20' : 'bg-slate-700 hover:bg-slate-600' ?> text-white rounded-lg text-xs font-medium transition-colors">Hari Ini</button>
-    <button type="button" onclick="setPreset('month')" class="px-3 py-2 <?= $is_month ? 'bg-abbasy-blue shadow-lg shadow-blue-500/20' : 'bg-slate-700 hover:bg-slate-600' ?> text-white rounded-lg text-xs font-medium transition-colors">Bulan Ini</button>
-    <button type="button" onclick="setPreset('year')" class="px-3 py-2 <?= $is_year ? 'bg-abbasy-blue shadow-lg shadow-blue-500/20' : 'bg-slate-700 hover:bg-slate-600' ?> text-white rounded-lg text-xs font-medium transition-colors">Tahun Ini</button>
-</div>
+            <!-- Tombol Preset Cepat (Ditambah: Minggu Ini) -->
+            <div class="flex gap-2">
+                <?php 
+                    // Logika warna tombol aktif
+                    $is_today = ($start_date == date('Y-m-d') && $end_date == date('Y-m-d'));
+                    
+                    $is_week = false;
+                    $monday_this_week = date('Y-m-d', strtotime('monday this week'));
+                    $sunday_this_week = date('Y-m-d', strtotime('sunday this week'));
+                    if ($start_date == $monday_this_week && $end_date == $sunday_this_week) $is_week = true;
 
-            <!-- Input Tanggal -->
+                    $is_month = ($start_date == date('Y-m-01') && $end_date == date('Y-m-t'));
+                    $is_year = ($start_date == date('Y-01-01') && $end_date == date('Y-12-31'));
+                ?>
+                <button type="button" onclick="setPreset('today')" class="px-3 py-2 <?= $is_today ? 'bg-abbasy-blue shadow-lg shadow-blue-500/20' : 'bg-slate-700 hover:bg-slate-600' ?> text-white rounded-lg text-xs font-medium transition-colors">Hari Ini</button>
+                <button type="button" onclick="setPreset('week')" class="px-3 py-2 <?= $is_week ? 'bg-abbasy-blue shadow-lg shadow-blue-500/20' : 'bg-slate-700 hover:bg-slate-600' ?> text-white rounded-lg text-xs font-medium transition-colors">Minggu Ini</button>
+                <button type="button" onclick="setPreset('month')" class="px-3 py-2 <?= $is_month ? 'bg-abbasy-blue shadow-lg shadow-blue-500/20' : 'bg-slate-700 hover:bg-slate-600' ?> text-white rounded-lg text-xs font-medium transition-colors">Bulan Ini</button>
+                <button type="button" onclick="setPreset('year')" class="px-3 py-2 <?= $is_year ? 'bg-abbasy-blue shadow-lg shadow-blue-500/20' : 'bg-slate-700 hover:bg-slate-600' ?> text-white rounded-lg text-xs font-medium transition-colors">Tahun Ini</button>
+            </div>
+
+            <!-- Input Tanggal Manual -->
             <div class="flex items-center gap-2 flex-1">
                 <input type="date" name="start" id="start_date" value="<?= $start_date ?>" class="bg-slate-800 border border-slate-700 text-white rounded-lg px-4 py-2 text-sm focus:outline-none focus:border-abbasy-blue">
                 <span class="text-slate-400">s/d</span>
@@ -83,18 +99,24 @@ include '../../includes/sidebar.php';
             </div>
 
             <div class="flex gap-4 items-center">
-                <!-- Checkbox Sembunyikan Nol -->
-                <label class="flex items-center gap-2 text-sm text-slate-300 cursor-pointer">
-                    <input type="checkbox" name="hide_zero" value="1" <?= ($hide_zero) ? 'checked' : '' ?> onchange="document.getElementById('filterForm').submit();" class="rounded bg-slate-700 border-slate-600 text-abbasy-blue focus:ring-abbasy-blue">
-                    Sembunyikan Tanpa Transaksi
-                </label>
-
+                <!-- Checkbox sudah dihapus sesuai permintaan -->
                 <button type="submit" class="bg-abbasy-blue hover:bg-abbasy-blue-hover text-white px-5 py-2 rounded-lg text-sm font-medium transition-colors"><i class="fas fa-filter mr-1"></i> Filter</button>
                 <button type="button" onclick="window.print()" class="bg-green-600 hover:bg-green-700 text-white px-5 py-2 rounded-lg text-sm font-medium transition-colors"><i class="fas fa-print mr-1"></i> Cetak</button>
             </div>
         </form>
     </div>
 
+    <!-- Tampilan Jika BELUM Memilih Filter -->
+    <?php if (!$is_filtered): ?>
+    <div class="bg-abbasy-card rounded-xl border border-slate-700 p-20 text-center">
+        <i class="fas fa-calendar-check text-6xl text-slate-600 mb-6"></i>
+        <h2 class="text-2xl font-bold text-white mb-3">Pilih Periode Laporan</h2>
+        <p class="text-slate-400 max-w-md mx-auto">Silakan pilih rentang tanggal atau klik tombol (Hari Ini, Minggu Ini, Bulan Ini, Tahun Ini) untuk menampilkan data mutasi stok.</p>
+    </div>
+
+    <!-- Tampilan Jika SUDAH Memilih Filter -->
+    <?php else: ?>
+    
     <!-- Info Periode -->
     <div class="bg-blue-500/10 border border-blue-500/30 text-blue-400 px-4 py-3 rounded-lg mb-4 text-sm flex items-center gap-3 no-print">
         <i class="fas fa-calendar-alt"></i>
@@ -109,7 +131,7 @@ include '../../includes/sidebar.php';
         </div>
 
         <div class="overflow-x-auto">
-            <table class="w-full text-left text-sm">
+    <table class="w-full text-left text-sm min-w-[800px]">
                 <thead class="bg-slate-800 text-slate-400 uppercase text-xs tracking-wider print:bg-gray-200 print:text-black">
                     <tr>
                         <th class="px-4 py-3" rowspan="2">Kode SKU</th>
@@ -141,7 +163,7 @@ include '../../includes/sidebar.php';
                     <?php else: ?>
                         <tr>
                             <td colspan="6" class="px-4 py-10 text-center text-slate-500">
-                                Tidak ada data pergerakan stok pada periode ini.
+                                Tidak ada pergerakan stok pada periode ini.
                             </td>
                         </tr>
                     <?php endif; ?>
@@ -149,24 +171,54 @@ include '../../includes/sidebar.php';
             </table>
         </div>
     </div>
+    
+    <?php endif; ?>
+
 </main>
 
 <?php include '../../includes/footer.php'; ?>
 
 <!-- Script Preset yang Auto-Submit -->
 <script>
+// Fungsi bantu untuk format tanggal ke YYYY-MM-DD sesuai waktu lokal (Tanpa bug timezone)
+function formatLocalDate(date) {
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
+}
+
 function setPreset(type) {
     const startInput = document.getElementById('start_date');
     const endInput = document.getElementById('end_date');
     const today = new Date();
     
     if (type === 'today') {
-        startInput.value = today.toISOString().split('T')[0];
-        endInput.value = today.toISOString().split('T')[0];
+        startInput.value = formatLocalDate(today);
+        endInput.value = formatLocalDate(today);
+        
+    } else if (type === 'week') {
+        // Logika Minggu Ini (Senin - Minggu)
+        const dayOfWeek = today.getDay(); // 0 = Minggu, 1 = Senin, dst
+        const mondayOffset = dayOfWeek === 0 ? -6 : 1 - dayOfWeek;
+        
+        const monday = new Date(today);
+        monday.setDate(today.getDate() + mondayOffset);
+        
+        const sunday = new Date(monday);
+        sunday.setDate(monday.getDate() + 6);
+        
+        startInput.value = formatLocalDate(monday);
+        endInput.value = formatLocalDate(sunday);
+        
     } else if (type === 'month') {
-        startInput.value = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-01`;
-        const lastDay = new Date(today.getFullYear(), today.getMonth() + 1, 0).toISOString().split('T')[0];
-        endInput.value = lastDay;
+        // Logika Bulan Ini
+        const firstDay = new Date(today.getFullYear(), today.getMonth(), 1);
+        const lastDay = new Date(today.getFullYear(), today.getMonth() + 1, 0);
+        
+        startInput.value = formatLocalDate(firstDay);
+        endInput.value = formatLocalDate(lastDay);
+        
     } else if (type === 'year') {
         startInput.value = `${today.getFullYear()}-01-01`;
         endInput.value = `${today.getFullYear()}-12-31`;

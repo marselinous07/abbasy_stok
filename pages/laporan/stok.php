@@ -38,7 +38,7 @@ include '../../includes/sidebar.php';
 <div class="flex-1 flex flex-col overflow-hidden">
 <?php include '../../includes/topbar.php'; ?>
 
-<main class="flex-1 overflow-y-auto p-6 bg-abbasy-bg">
+<main class="flex-1 overflow-auto p-6 bg-abbasy-bg">
     
     <!-- Action Bar Filter & Cetak -->
     <div class="bg-abbasy-card p-4 rounded-xl border border-slate-700 mb-6 flex flex-col md:flex-row justify-between items-center gap-4 no-print">
@@ -92,7 +92,7 @@ include '../../includes/sidebar.php';
         </div>
 
         <div class="overflow-x-auto">
-            <table class="w-full text-left text-sm">
+    <table class="w-full text-left text-sm min-w-[900px]">
                 <thead class="bg-slate-800 text-slate-400 uppercase text-xs tracking-wider print:bg-gray-200 print:text-black">
                     <tr>
                         <th class="px-4 py-3">No</th>

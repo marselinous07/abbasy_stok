@@ -78,7 +78,7 @@ include '../../includes/sidebar.php';
 <div class="flex-1 flex flex-col overflow-hidden">
 <?php include '../../includes/topbar.php'; ?>
 
-<main class="flex-1 overflow-y-auto p-6 bg-abbasy-bg">
+<main class="flex-1 overflow-auto p-6 bg-abbasy-bg">
     
     <div class="w-full max-w-5xl mx-auto bg-abbasy-card rounded-xl border border-slate-700 shadow-lg p-8">
         <h2 class="text-xl font-bold text-white mb-6 flex items-center gap-3">
@@ -115,12 +115,10 @@ include '../../includes/sidebar.php';
             </div>
 
             <!-- Detail Form Dinamis -->
-            <div class="mb-4 flex justify-between items-center">
-                <h3 class="text-md font-semibold text-white">Daftar Barang Keluar</h3>
-                <button type="button" onclick="addRow()" class="text-sm text-orange-500 hover:text-orange-400 font-medium">
-                    <i class="fas fa-plus-circle mr-1"></i> Tambah Baris
-                </button>
-            </div>
+            <!-- Detail Form Dinamis -->
+<div class="mb-4">
+    <h3 class="text-md font-semibold text-white">Daftar Barang Keluar</h3>
+</div>
             
             <div class="overflow-x-auto">
                 <table class="w-full text-left text-sm">
@@ -133,8 +131,17 @@ include '../../includes/sidebar.php';
                         </tr>
                     </thead>
                     <tbody id="item-rows" class="divide-y divide-slate-700">
-                        <!-- Baris JS -->
-                    </tbody>
+                <!-- Baris JS -->
+                <tfoot class="border-t border-slate-700">
+    <tr>
+        <td class="px-4 py-3">
+            <button type="button" onclick="addRow()" class="text-sm text-orange-500 hover:text-orange-400 font-medium">
+                <i class="fas fa-plus-circle mr-1"></i> Tambah Baris
+            </button>
+        </td>
+        <td colspan="3"></td> <!-- Kolom kosong untuk sisa kolom kanan -->
+    </tr>
+</tfoot>
                 </table>
             </div>
 

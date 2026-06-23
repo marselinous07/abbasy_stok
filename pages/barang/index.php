@@ -53,12 +53,28 @@ include '../../includes/sidebar.php';
 <main class="flex-1 overflow-auto p-6 bg-abbasy-bg">
     
    <!-- Notifikasi Sukses Hapus -->
-<?php if (isset($_GET['msg']) && $_GET['msg'] == 'deleted'): ?>
-    <div class="bg-red-500/10 border border-red-500/50 text-red-400 px-4 py-3 rounded-lg mb-4 flex items-center gap-3">
-        <i class="fas fa-trash"></i>
-        <span class="text-sm">Data barang berhasil dihapus!</span>
-    </div>
-<?php endif; ?>
+        <!-- Notifikasi Standar -->
+        <?php if (isset($_GET['msg']) && $_GET['msg'] == 'success'): ?>
+        <div class="bg-green-500/10 border border-green-500/50 text-green-400 px-4 py-3 rounded-lg mb-4 flex items-center gap-3">
+            <i class="fas fa-check-circle"></i>
+            <span class="text-sm">Data barang berhasil disimpan!</span>
+        </div>
+    <?php elseif (isset($_GET['msg']) && $_GET['msg'] == 'updated'): ?>
+        <div class="bg-blue-500/10 border border-blue-500/50 text-blue-400 px-4 py-3 rounded-lg mb-4 flex items-center gap-3">
+            <i class="fas fa-edit"></i>
+            <span class="text-sm">Data barang berhasil diperbarui!</span>
+        </div>
+    <?php elseif (isset($_GET['msg']) && $_GET['msg'] == 'deleted'): ?>
+        <div class="bg-red-500/10 border border-red-500/50 text-red-400 px-4 py-3 rounded-lg mb-4 flex items-center gap-3">
+            <i class="fas fa-trash"></i>
+            <span class="text-sm">Data barang berhasil dihapus!</span>
+        </div>
+    <?php elseif (isset($_GET['error']) && $_GET['error'] == 'constraint'): ?>
+        <div class="bg-yellow-500/10 border border-yellow-500/50 text-yellow-400 px-4 py-3 rounded-lg mb-4 flex items-center gap-3">
+            <i class="fas fa-exclamation-triangle"></i>
+            <span class="text-sm"><b>Gagal Menghapus!</b> Barang ini sudah memiliki riwayat transaksi dan tidak bisa dihapus.</span>
+        </div>
+    <?php endif; ?>
 
 <!-- TAMBAHKAN NOTIFIKASI INI: Error Constraint -->
 <?php if (isset($_GET['error']) && $_GET['error'] == 'constraint'): ?>
@@ -87,8 +103,8 @@ include '../../includes/sidebar.php';
 
     <!-- Tabel Data -->
     <div class="bg-abbasy-card rounded-xl border border-slate-700 overflow-hidden">
-    <div class="overflow-x-auto">
-    <table class="w-full text-left text-sm min-w-[800px]">
+        <div class="overflow-x-auto">
+            <table class="w-full text-left text-sm min-w-[800px]">
                 <thead class="bg-slate-800/50 text-slate-400 text-xs uppercase tracking-wider">
                     <tr>
                         <th class="px-6 py-4">Kode SKU</th>

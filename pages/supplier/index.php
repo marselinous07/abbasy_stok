@@ -15,13 +15,15 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
         // Edit
         $stmt = $pdo->prepare("UPDATE supplier SET nama_supplier=?, kontak_person=?, telepon=?, alamat=? WHERE id=?");
         $stmt->execute([$nama, $kontak, $telp, $alamat, $id]);
+        header("Location: index.php?msg=updated");
+        exit;
     } else {
         // Tambah
         $stmt = $pdo->prepare("INSERT INTO supplier (nama_supplier, kontak_person, telepon, alamat) VALUES (?, ?, ?, ?)");
         $stmt->execute([$nama, $kontak, $telp, $alamat]);
+        header("Location: index.php?msg=added");
+        exit;
     }
-    header("Location: index.php?msg=success");
-    exit;
 }
 
 // Logika Hapus
@@ -39,15 +41,23 @@ include '../../includes/sidebar.php';
 ?>
 
 <div class="flex-1 flex flex-col overflow-hidden">
-<?php include '../../includes/topbar.php'; ?>
-
-<main class="flex-1 overflow-auto p-6 bg-abbasy-bg">
-    
-    <?php if (isset($_GET['msg'])): ?>
-        <div class="bg-green-500/10 border border-green-500/50 text-green-400 px-4 py-3 rounded-lg mb-4 text-sm flex items-center gap-3">
-            <i class="fas fa-check-circle"></i>
-            <span>Data supplier berhasil disimpan/diperbarui!</span>
-        </div>
+<?php if (isset($_GET['msg'])): ?>
+        <?php if ($_GET['msg'] == 'added'): ?>
+            <div class="bg-green-500/10 border border-green-500/50 text-green-400 px-4 py-3 rounded-lg mb-4 text-sm flex items-center gap-3">
+                <i class="fas fa-check-circle"></i>
+                <span class="text-sm">Supplier berhasil ditambahkan!</span>
+            </div>
+        <?php elseif ($_GET['msg'] == 'updated'): ?>
+            <div class="bg-blue-500/10 border border-blue-500/50 text-blue-400 px-4 py-3 rounded-lg mb-4 text-sm flex items-center gap-3">
+                <i class="fas fa-edit"></i>
+                <span class="text-sm">Data supplier berhasil diperbarui!</span>
+            </div>
+        <?php elseif ($_GET['msg'] == 'deleted'): ?>
+            <div class="bg-red-500/10 border border-red-500/50 text-red-400 px-4 py-3 rounded-lg mb-4 text-sm flex items-center gap-3">
+                <i class="fas fa-trash"></i>
+                <span class="text-sm">Data supplier berhasil dihapus!</span>
+            </div>
+        <?php endif; ?>
     <?php endif; ?>
 
     <!-- Form Tambah Cepat -->

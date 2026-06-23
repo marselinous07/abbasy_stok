@@ -42,7 +42,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
         $stmt = $pdo->prepare("UPDATE barang SET kode_sku=?, nama_barang=?, kategori_id=?, satuan_id=?, harga_beli=?, harga_jual=?, stok_minimum=? WHERE id=?");
         $stmt->execute([$kode_sku, $nama_barang, $kategori_id, $satuan_id, $harga_beli, $harga_jual, $stok_minimum, $id]);
         
-        header("Location: index.php?msg=success");
+        header("Location: index.php?msg=updated");
         exit;
     } catch (PDOException $e) {
         $error = "Gagal mengupdate data! Kode SKU mungkin sudah digunakan barang lain.";

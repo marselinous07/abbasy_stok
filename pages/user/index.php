@@ -43,8 +43,15 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
             $stmt = $pdo->prepare("INSERT INTO users (nama_lengkap, email, password, role, status) VALUES (?, ?, ?, ?, ?)");
             $stmt->execute([$nama, $email, $hash, $role, $status]);
         }
-        header("Location: index.php?msg=success");
-        exit;
+        if ($id) {
+            // ... kode update ...
+            header("Location: index.php?msg=updated");
+            exit;
+        } else {
+            // ... kode insert ...
+            header("Location: index.php?msg=added");
+            exit;
+        }
     } catch (Exception $e) {
         $error = "Gagal menyimpan: " . (strpos($e->getMessage(), 'Duplicate') !== false ? "Email sudah digunakan!" : $e->getMessage());
     }
@@ -76,18 +83,23 @@ include '../../includes/sidebar.php';
 
 <main class="flex-1 overflow-auto p-6 bg-abbasy-bg">
     
-    <?php if (isset($_GET['msg'])): ?>
-        <div class="bg-green-500/10 border border-green-500/50 text-green-400 px-4 py-3 rounded-lg mb-4 text-sm flex items-center gap-3">
-            <i class="fas fa-check-circle"></i>
-            <span>Data user berhasil diperbarui!</span>
-        </div>
-    <?php endif; ?>
-
-    <?php if ($error): ?>
-        <div class="bg-red-500/10 border border-red-500/50 text-red-400 px-4 py-3 rounded-lg mb-4 text-sm flex items-center gap-3">
-            <i class="fas fa-exclamation-circle"></i>
-            <span><?= $error ?></span>
-        </div>
+<?php if (isset($_GET['msg'])): ?>
+        <?php if ($_GET['msg'] == 'added'): ?>
+            <div class="bg-green-500/10 border border-green-500/50 text-green-400 px-4 py-3 rounded-lg mb-4 text-sm flex items-center gap-3">
+                <i class="fas fa-check-circle"></i>
+                <span class="text-sm">User berhasil ditambahkan!</span>
+            </div>
+        <?php elseif ($_GET['msg'] == 'updated'): ?>
+            <div class="bg-blue-500/10 border border-blue-500/50 text-blue-400 px-4 py-3 rounded-lg mb-4 text-sm flex items-center gap-3">
+                <i class="fas fa-edit"></i>
+                <span class="text-sm">Data user berhasil diperbarui!</span>
+            </div>
+        <?php elseif ($_GET['msg'] == 'deleted'): ?>
+            <div class="bg-red-500/10 border border-red-500/50 text-red-400 px-4 py-3 rounded-lg mb-4 text-sm flex items-center gap-3">
+                <i class="fas fa-trash"></i>
+                <span class="text-sm">Data user berhasil dihapus!</span>
+            </div>
+        <?php endif; ?>
     <?php endif; ?>
 
     <!-- Form Tambah/Edit User -->
